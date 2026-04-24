@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Моя игровая станция | Мультиплеер · Книги · Автогид</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Inter', 'Roboto', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0a0f1e 0%, #0c1222 100%);
+            color: #eef2ff;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding: 2rem 1.5rem 2rem 1.5rem;
+            position: relative;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            flex: 1;
+        }
+
+        /* header */
+        .site-header {
+            margin-bottom: 2.5rem;
+            text-align: center;
+        }
+        .site-header h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #c084fc, #60a5fa);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+        .site-header p {
+            color: #9ca3af;
+            font-size: 1.1rem;
+        }
+
+        /* общие секции */
+        section {
+            margin-bottom: 3rem;
+        }
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 5px solid #c084fc;
+            padding-left: 1rem;
+        }
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+        .game-card, .book-card, .auto-card {
+            background: rgba(18, 25, 45, 0.75);
+            backdrop-filter: blur(2px);
+            border-radius: 1.8rem;
+            border: 1px solid rgba(96, 165, 250, 0.25);
+            padding: 1.5rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 20px 30px -12px rgba(0,0,0,0.4);
+        }
+        .game-card:hover, .book-card:hover, .auto-card:hover {
+            transform: translateY(-5px);
+            border-color: #8b5cf6;
+        }
+        .game-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .game-desc {
+            color: #bfc9e0;
+            font-size: 0.8rem;
+            margin-bottom: 1.2rem;
+            border-left: 2px solid #3b4b6e;
+            padding-left: 10px;
+        }
+        .game-play-area {
+            background: #0b0f1a;
+            border-radius: 1.2rem;
+            padding: 1rem;
+            margin-top: 0.8rem;
+        }
+        button {
+            background: #2d3e6e;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 8px 18px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.85rem;
+        }
+        button:hover {
+            background: #4f6ea3;
+            transform: scale(0.97);
+        }
+        input, select {
+            background: #11161f;
+            border: 1px solid #3b4e72;
+            padding: 8px 12px;
+            border-radius: 28px;
+            color: white;
+            font-size: 0.85rem;
+            outline: none;
+        }
+        .flex-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            margin: 10px 0;
+        }
+        .players-panel {
+            background: #0a0f17;
+            border-radius: 1rem;
+            padding: 0.8rem;
+            margin: 12px 0;
+        }
+        .player-score {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 8px;
+            border-radius: 40px;
+            margin: 4px 0;
+            background: #111824;
+        }
+        .active-player {
+            background: #2d4373;
+            border-left: 4px solid #facc15;
+            font-weight: bold;
+        }
+        .winner-message {
+            background: #2a3a5e;
+            border-radius: 28px;
+            padding: 8px;
+            text-align: center;
+            margin-top: 12px;
+            font-weight: bold;
+        }
+
+        /* книги и автоблоки */
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.8rem;
+        }
+        .book-card h3 {
+            font-size: 1.3rem;
+            color: #c084fc;
+        }
+        .book-author {
+            color: #8d9cc0;
+            font-size: 0.85rem;
+            margin: 6px 0;
+        }
+        .auto-detail {
+            margin-top: 15px;
+        }
+        .auto-term {
+            background: #0f1422;
+            border-radius: 60px;
+            padding: 8px 14px;
+            margin: 8px 0;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .auto-term strong {
+            color: #facc15;
+        }
+        .term-desc {
+            display: none;
+            padding: 8px 12px;
+            background: #161e2e;
+            border-radius: 20px;
+            margin-top: 6px;
+            font-size: 0.85rem;
+            color: #cbd5ff;
+        }
+        .auto-term.active .term-desc {
+            display: block;
+        }
+        .footer-info {
+            margin-top: 3rem;
+            background: rgba(5, 10, 20, 0.7);
+            border-radius: 2rem;
+            padding: 1rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            backdrop-filter: blur(4px);
+        }
+        .moscow-clock {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            background: #0b0e1ae6;
+            backdrop-filter: blur(12px);
+            border-radius: 60px;
+            padding: 10px 20px;
+            font-weight: 600;
+            font-size: 1.2rem;
+            border: 1px solid #5b7bb3;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        @media (max-width: 700px) {
+            body { padding: 1rem; }
+            .moscow-clock { font-size: 0.8rem; padding: 6px 12px; }
+            .section-title { font-size: 1.6rem; }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+<div class="container">
+    <header class="site-header">
+        <h1><i class="fas fa-laptop-code"></i> HomeServer Playground</h1>
+        <p>🕹️ Игры до 4 человек · 📚 Книги · 🚗 Автогід для энтузиастов</p>
+    </header>
+
+    <!-- РАЗДЕЛ МОИ ИГРЫ (добавлена мультиплеерная игра) -->
+    <section>
+        <div class="section-title"><i class="fas fa-gamepad"></i> Мои игры</div>
+        <div class="games-grid">
+            <!-- игра 1: Угадай число (оставляем) -->
+            <div class="game-card">
+                <div class="game-title"><i class="fas fa-dice-d6"></i> Угадай число</div>
+                <div class="game-desc">Компьютер загадал 1–100. Отгадай!</div>
+                <div class="game-play-area" id="guessGame">
+                    <input type="number" id="guessInput" placeholder="Введите число">
+                    <div class="flex-row"><button id="guessBtn">Угадать</button><button id="newGameBtn">Новое число</button></div>
+                    <div class="result-area" id="guessMessage"></div>
+                </div>
+            </div>
+            <!-- игра 2: Кликер -->
+            <div class="game-card">
+                <div class="game-title"><i class="fas fa-hand-pointer"></i> Кликер</div>
+                <div class="game-desc">Скорость клика! Нажимай как можно быстрее</div>
+                <div class="game-play-area" id="clickerGame">
+                    <div class="click-counter" id="clickCountDisplay">0</div>
+                    <div class="flex-row"><button id="clickBtn">КЛИКНИ МЕНЯ</button><button id="resetClickBtn">Сброс</button></div>
+                </div>
+            </div>
+            <!-- игра 3: Орёл/Решка -->
+            <div class="game-card">
+                <div class="game-title"><i class="fas fa-coins"></i> Орёл & Решка</div>
+                <div class="game-desc">Брось монетку на удачу</div>
+                <div class="game-play-area" id="coinGame">
+                    <div class="flex-row"><button id="flipCoinBtn">Бросить монетку</button></div>
+                    <div class="result-area" id="coinResult">Нажми на монетку</div>
+                    <div style="font-size:2rem; text-align:center;" id="coinEmoji">🪙</div>
+                </div>
+            </div>
+            <!-- НОВАЯ игра: КУБИКИ - мультиплеер до 4 игроков -->
+            <div class="game-card">
+                <div class="game-title"><i class="fas fa-users"></i> Кубики: Мультигонка</div>
+                <div class="game-desc">🎲 от 1 до 4 игроков. Кидай кубик, первый набравший 30 очков побеждает! Ход по очереди.</div>
+                <div class="game-play-area" id="multiDiceGame">
+                    <div class="flex-row">
+                        <label>👥 Игроков: </label>
+                        <select id="playerCountSelect">
+                            <option value="1">1 игрок</option>
+                            <option value="2" selected>2 игрока</option>
+                            <option value="3">3 игрока</option>
+                            <option value="4">4 игрока</option>
+                        </select>
+                        <button id="resetMultiGame">🔄 Новая игра</button>
+                    </div>
+                    <div id="playersScoresContainer" class="players-panel"></div>
+                    <div class="flex-row">
+                        <button id="rollDiceBtn">🎲 Бросить кубик (текущий игрок)</button>
+                    </div>
+                    <div id="multiGameMessage" class="winner-message">👉 Выберите кол-во игроков и начните игру</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- РАЗДЕЛ ИНТЕРЕСНЫХ КНИГ -->
+    <section>
+        <div class="section-title"><i class="fas fa-book-open"></i> Интересные книги</div>
+        <div class="books-grid">
+            <div class="book-card"><h3>«Сто лет одиночества»</h3><div class="book-author">Габриэль Гарсиа Маркес</div><p>Магический реализм, история семьи Буэндиа. Шедевр, изменивший литературу.</p></div>
+            <div class="book-card"><h3>«1984»</h3><div class="book-author">Джордж Оруэлл</div><p>Классическая антиутопия о тоталитаризме и силе правды.</p></div>
+            <div class="book-card"><h3>«Дюна»</h3><div class="book-author">Фрэнк Герберт</div><p>Эпическая сага о пустынной планете, политике и экологии. Must-read для фанатов sci-fi.</p></div>
+            <div class="book-card"><h3>«Идиот»</h3><div class="book-author">Фёдор Достоевский</div><p>Глубокое исследование добра и безумия в обществе.</p></div>
+            <div class="book-card"><h3>«Sapiens. Краткая история человечества»</h3><div class="book-author">Юваль Ной Харари</div><p>Увлекательный взгляд на эволюцию Homo sapiens и его будущее.</p></div>
+            <div class="book-card"><h3>«Мастер и Маргарита»</h3><div class="book-author">Михаил Булгаков</div><p>Мистика, сатира и любовь — одна из величайших книг XX века.</p></div>
+        </div>
+    </section>
+
+    <!-- РАЗДЕЛ ДЛЯ ЛЮБИТЕЛЕЙ МАШИН (АВТОГИД) -->
+    <section>
+        <div class="section-title"><i class="fas fa-car"></i> Автомобильный гид — для изучения</div>
+        <div class="auto-card" style="padding: 1.5rem;">
+            <p><i class="fas fa-info-circle"></i> Нажмите на любой термин, чтобы узнать подробнее. Полезно для новичков и фанатов техники.</p>
+            <div class="auto-detail" id="autoGlossary">
+                <div class="auto-term" data-term="engine"><strong>🔧 Двигатель внутреннего сгорания (ДВС)</strong><div class="term-desc">Преобразует энергию сгорания топлива в механическую работу. Бывают рядные, V-образные, оппозитные.</div></div>
+                <div class="auto-term" data-term="turbo"><strong>⚡ Турбонаддув</strong><div class="term-desc">Увеличивает мощность за счёт нагнетания воздуха в цилиндры. Повышает КПД и динамику.</div></div>
+                <div class="auto-term" data-term="ev"><strong>🔋 Электромобиль (EV)</strong><div class="term-desc">Работает от электродвигателя и аккумуляторов. Нулевой выхлоп, тихий ход.</div></div>
+                <div class="auto-term" data-term="transmission"><strong>⚙️ Коробка передач</strong><div class="term-desc">Механическая (МКПП), автоматическая (АКПП), вариатор (CVT), робот (DSG). Передаёт крутящий момент.</div></div>
+                <div class="auto-term" data-term="awd"><strong>🚙 Полный привод (AWD/4WD)</strong><div class="term-desc">Крутящий момент на все четыре колеса — улучшает проходимость и сцепление.</div></div>
+                <div class="auto-term" data-term="hybrid"><strong>🌱 Гибридный автомобиль</strong><div class="term-desc">Сочетает ДВС и электромотор, снижая расход топлива.</div></div>
+                <div class="auto-term" data-term="horsepower"><strong>🐎 Лошадиные силы (л.с.)</strong><div class="term-desc">Единица измерения мощности. Чем больше, тем выше динамика.</div></div>
+            </div>
+            <div class="flex-row" style="margin-top: 15px;"><i class="fas fa-wrench"></i> <span style="font-size:0.8rem;">Изучайте устройство авто, повышайте эрудицию!</span></div>
+        </div>
+    </section>
+
+    <div class="footer-info">
+        <div><i class="far fa-calendar-alt"></i> <strong>Расписание работы сайта</strong><br>🕒 Ежедневно: <strong>10:00 — 23:00</strong> МСК · Сайт на домашнем ПК ⟳ возможны перерывы</div>
+        <div><i class="fas fa-microchip"></i> Серверная машина | Доступ пока ПК включён</div>
+    </div>
+</div>
+
+<div class="moscow-clock"><i class="far fa-clock"></i> <span id="liveMskTime">--:--:--</span> МСК</div>
+
+<script>
+    // --------------------- ЧАСЫ МСК -------------------------
+    function updateMoscowClock() {
+        const now = new Date();
+        const mskTime = new Date(now.toLocaleString("en-US", { timeZone: "Europe/Moscow" }));
+        let hours = mskTime.getHours(), minutes = mskTime.getMinutes(), seconds = mskTime.getSeconds();
+        hours = hours<10?'0'+hours:hours; minutes = minutes<10?'0'+minutes:minutes; seconds = seconds<10?'0'+seconds:seconds;
+        document.getElementById('liveMskTime').innerText = `${hours}:${minutes}:${seconds}`;
+    }
+    updateMoscowClock(); setInterval(updateMoscowClock,1000);
+
+    // --------------------- ИГРА 1: Угадай число -----------------
+    let secretNumber = Math.floor(Math.random()*100)+1;
+    const guessInput = document.getElementById('guessInput');
+    const guessBtn = document.getElementById('guessBtn');
+    const newGameBtn = document.getElementById('newGameBtn');
+    const guessMessage = document.getElementById('guessMessage');
+    function checkGuess(){
+        const val = Number(guessInput.value);
+        if(isNaN(val) || val<1 || val>100){ guessMessage.innerText = "❌ Введи число 1-100!"; return; }
+        if(val === secretNumber){ guessMessage.innerText = `🎉 Победа! Число ${secretNumber}. Новое загадано!`; secretNumber = Math.floor(Math.random()*100)+1; guessInput.value=''; }
+        else if(val < secretNumber) guessMessage.innerText = `📈 Загаданное БОЛЬШЕ ${val}`;
+        else guessMessage.innerText = `📉 Загаданное МЕНЬШЕ ${val}`;
+    }
+    function resetNumberGame(){ secretNumber = Math.floor(Math.random()*100)+1; guessInput.value=''; guessMessage.innerText = "✨ Новое число загадано! Удачи."; }
+    guessBtn.addEventListener('click', checkGuess);
+    newGameBtn.addEventListener('click', resetNumberGame);
+    resetNumberGame();
+
+    // --------------------- ИГРА 2: Кликер -----------------------
+    let clickCount = 0;
+    const clickDisplay = document.getElementById('clickCountDisplay');
+    const clickBtnMain = document.getElementById('clickBtn');
+    const resetClickBtnm = document.getElementById('resetClickBtn');
+    function updateClickUI(){ clickDisplay.innerText = clickCount; }
+    clickBtnMain.addEventListener('click',()=>{ clickCount++; updateClickUI(); });
+    resetClickBtnm.addEventListener('click',()=>{ clickCount=0; updateClickUI(); });
+    updateClickUI();
+
+    // --------------------- ИГРА 3: Орёл/Решка -------------------
+    const flipBtn = document.getElementById('flipCoinBtn');
+    const coinResultDiv = document.getElementById('coinResult');
+    const coinEmojiSpan = document.getElementById('coinEmoji');
+    flipBtn.addEventListener('click',()=>{
+        const isHead = Math.random() < 0.5;
+        coinResultDiv.innerText = isHead ? "🦅 ОРЁЛ! Поздравляю!" : "🪙 РЕШКА! Повезёт в следующий раз";
+        coinEmojiSpan.innerText = isHead ? "🦅" : "💰";
+        setTimeout(()=>{ coinEmojiSpan.innerText = "🪙"; },1000);
+    });
+
+    // --------------------- НОВАЯ МУЛЬТИПЛЕЕРНАЯ ИГРА (кубики до 30 очков, до 4 игроков) ----------------
+    let players = [];      // массив очков
+    let currentPlayerIdx = 0;
+    let gameActive = true;
+    let playersCount = 2;  // по умолчанию 2
+    
+    const playerCountSelect = document.getElementById('playerCountSelect');
+    const resetMultiBtn = document.getElementById('resetMultiGame');
+    const rollDiceBtn = document.getElementById('rollDiceBtn');
+    const playersContainer = document.getElementById('playersScoresContainer');
+    const multiMessage = document.getElementById('multiGameMessage');
+    
+    function renderPlayersUI() {
+        if(!playersContainer) return;
+        playersContainer.innerHTML = '';
+        for(let i=0; i<players.length; i++){
+            const div = document.createElement('div');
+            div.className = `player-score ${(gameActive && currentPlayerIdx === i) ? 'active-player' : ''}`;
+            div.innerHTML = `<span><i class="fas fa-user"></i> Игрок ${i+1}</span><span><strong>${players[i]}</strong> очков</span>`;
+            playersContainer.appendChild(div);
+        }
+    }
+    
+    function checkWinner() {
+        for(let i=0; i<players.length; i++){
+            if(players[i] >= 30){
+                gameActive = false;
+                multiMessage.innerHTML = `🏆 ПОБЕДА! Игрок ${i+1} набрал ${players[i]} очков! 🎉 Нажмите «Новая игра», чтобы сыграть снова.`;
+                multiMessage.style.background = "#3a4e6e";
+                return true;
+            }
+        }
+        return false;
+    }
+    
+    function resetMultiGame() {
+        playersCount = parseInt(playerCountSelect.value, 10);
+        players = new Array(playersCount).fill(0);
+        currentPlayerIdx = 0;
+        gameActive = true;
+        multiMessage.innerHTML = `🎲 Игра началась! Игроков: ${playersCount}. Бросайте кубик, чтобы доходить до 30 очков. Ход Игрока 1.`;
+        multiMessage.style.background = "#2a3a5e";
+        renderPlayersUI();
+    }
+    
+    function rollDice() {
+        if(!gameActive) {
+            multiMessage.innerHTML = "⚡ Игра окончена! Нажмите «Новая игра» для продолжения.";
+            return;
+        }
+        if(players.length === 0) {
+            resetMultiGame();
+        }
+        const roll = Math.floor(Math.random() * 6) + 1;
+        players[currentPlayerIdx] += roll;
+        // маленькая анимация сообщения
+        multiMessage.innerHTML = `🎲 Игрок ${currentPlayerIdx+1} выбросил ${roll} очков! Всего: ${players[currentPlayerIdx]}.`;
+        renderPlayersUI();
+        
+        const hasWinner = checkWinner();
+        if(hasWinner) {
+            renderPlayersUI();
+            return;
+        }
+        
+        // переход хода
+        currentPlayerIdx = (currentPlayerIdx + 1) % players.length;
+        renderPlayersUI();
+        if(gameActive){
+            multiMessage.innerHTML = `👉 Теперь ход Игрока ${currentPlayerIdx+1}. Бросьте кубик!`;
+        }
+    }
+    
+    // инициализация и обработчики мультиплеерной игры
+    function initMultiGame(){
+        playersCount = parseInt(playerCountSelect.value,10);
+        players = new Array(playersCount).fill(0);
+        currentPlayerIdx = 0;
+        gameActive = true;
+        multiMessage.innerHTML = `🎲 Выбрано игроков: ${playersCount}. Бросайте кубик, цель 30 очков. Ходит Игрок 1.`;
+        multiMessage.style.background = "#2a3a5e";
+        renderPlayersUI();
+    }
+    
+    playerCountSelect.addEventListener('change', () => {
+        initMultiGame();
+    });
+    resetMultiBtn.addEventListener('click', () => {
+        initMultiGame();
+    });
+    rollDiceBtn.addEventListener('click', rollDice);
+    initMultiGame(); // старт
+    
+    // --------------------- АВТОМОБИЛЬНЫЙ ГИД (аккордеон) -----------------
+    const terms = document.querySelectorAll('.auto-term');
+    terms.forEach(term => {
+        term.addEventListener('click', (e) => {
+            e.stopPropagation();
+            term.classList.toggle('active');
+        });
+    });
+    // дополнительно легенда: чтобы работало плавно
+    // инициализируем первую подсказку для наглядности - ничего не открыто по умолчанию
+</script>
+</body>
+</html>
